@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StepUp Store – Checkout</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Mulish:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --bg:       #f7f5f2;
+      --white:    #ffffff;
+      --dark:     #141414;
+      --mid:      #3a3a3a;
+      --muted:    #888;
+      --border:   #e4e1dc;
+      --accent:   #1a1a1a;
+      --red:      #e03e3e;
+      --green:    #2d9e6b;
+      --shadow:   0 2px 16px rgba(0,0,0,0.07);
+      --radius:   8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Mulish', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* ══ TOP BAR ══ */
+    .topbar {
+      background: var(--dark);
+      color: #fff;
+      text-align: center;
+      padding: 0.55rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .topbar span { color: #c9a84c; }
+
+    /* ══ HEADER ══ */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 1.1rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--dark);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: #c9a84c; }
+
+    .header-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 1.2rem;
+    }
+    .step.active { color: var(--dark); }
+    .step.done { color: var(--green); }
+    .step-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step.active .step-num { background: var(--dark); color: #fff; }
+    .step.done .step-num { background: var(--green); color: #fff; }
+    .step-sep { width: 30px; height: 1px; background: var(--border); }
+
+    .header-secure {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 1px;
+    }
+
+    /* ══ MAIN LAYOUT ══ */
+    .checkout-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 5%;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    /* ══ FORM PANEL ══ */
+    .form-panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-section {
+      padding: 2rem 2.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-section:last-child { border-bottom: none; }
+
+    .panel-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .panel-title .ptag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #c9a84c;
+      background: rgba(201,168,76,0.1);
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* form rows */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-row.triple { grid-template-columns: 2fr 1fr 1fr; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 0;
+      top: 0; bottom: 0;
+      width: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--mid);
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      border-radius: var(--radius) 0 0 var(--radius);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.78rem 0.95rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'Mulish', sans-serif;
+      font-size: 0.9rem;
+      color: var(--dark);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--dark);
+      box-shadow: 0 0 0 3px rgba(20,20,20,0.07);
+    }
+    .form-group input.has-prefix { padding-left: 50px; }
+    .form-group input::placeholder { color: #bbb; }
+
+    /* validation states */
+    .form-group input.error { border-color: var(--red); }
+    .form-group input.error:focus { box-shadow: 0 0 0 3px rgba(224,62,62,0.1); }
+    .form-group input.valid { border-color: var(--green); }
+
+    .err-msg {
+      font-size: 0.72rem;
+      color: var(--red);
+      font-weight: 600;
+      display: none;
+      margin-top: 2px;
+    }
+    .err-msg.show { display: block; }
+
+    /* card icons row */
+    .card-icons {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+    .card-icon {
+      padding: 0.3rem 0.7rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .card-icon.visa    { color: #1a1f71; border-color: #1a1f71; }
+    .card-icon.mc     { color: #eb001b; border-color: #eb001b; }
+    .card-icon.amex   { color: #007bc1; border-color: #007bc1; }
+    .card-icon.rupay  { color: #2d9e6b; border-color: #2d9e6b; }
+
+    /* lock icon on card field */
+    .lock-icon {
+      position: absolute;
+      right: 0.8rem;
+      color: var(--green);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    /* address same as shipping toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 1.2rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--dark);
+      cursor: pointer;
+      margin: 0;
+    }
+    .toggle-row span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--mid);
+    }
+
+    /* payment tabs */
+    .pay-tabs {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .pay-tab {
+      flex: 1;
+      min-width: 100px;
+      padding: 0.65rem 0.8rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+      font-family: 'Mulish', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .pay-tab.active {
+      border-color: var(--dark);
+      background: var(--dark);
+      color: #fff;
+    }
+    .pay-tab:hover:not(.active) { border-color: var(--mid); color: var(--dark); }
+
+    /* promo code */
+    .promo-row {
+      display: flex;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+    .promo-row input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      font-family: 'Mulish', sans-serif;
+      font-size: 0.88rem;
+      color: var(--dark);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.25s;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .promo-row input:focus { border-color: #c9a84c; border-style: solid; }
+    .promo-row input::placeholder { letter-spacing: 1px; text-transform: none; color: #bbb; }
+    .btn-promo {
+      padding: 0.75rem 1.2rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'Mulish', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--mid);
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-promo:hover { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    .promo-success {
+      font-size: 0.78rem;
+      color: var(--green);
+      font-weight: 600;
+      margin-top: 0.4rem;
+      display: none;
+    }
+    .promo-success.show { display: block; }
+
+    /* submit button */
+    .btn-place {
+      width: 100%;
+      padding: 1.05rem;
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+    .btn-place:hover { background: #2a2a2a; transform: translateY(-1px); }
+    .btn-place:active { transform: translateY(0); }
+
+    .secure-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 0.8rem;
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ══ CART PANEL ══ */
+    .cart-panel {
+      position: sticky;
+      top: 90px;
+    }
+
+    .cart-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+
+    .cart-header {
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cart-header h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .cart-count {
+      background: var(--dark);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 20px;
+    }
+
+    /* cart items */
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .cart-item:hover { background: var(--bg); }
+    .cart-item:last-of-type { border-bottom: none; }
+
+    .item-img {
+      width: 64px; height: 64px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .item-qty-badge {
+      position: absolute;
+      top: -6px; right: -6px;
+      width: 18px; height: 18px;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 0.62rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--white);
+    }
+
+    .item-details { flex: 1; min-width: 0; }
+    .item-details h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .item-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--dark);
+      white-space: nowrap;
+    }
+    .item-original {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      text-align: right;
+    }
+
+    /* quantity controls */
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+    .qty-btn {
+      width: 22px; height: 22px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--white);
+      color: var(--dark);
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      font-weight: 700;
+    }
+    .qty-btn:hover { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .qty-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    /* summary rows */
+    .summary-rows { padding: 1.2rem 1.5rem; border-top: 1px solid var(--border); }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-size: 0.85rem;
+    }
+    .sum-row .label { color: var(--muted); font-weight: 500; }
+    .sum-row .value { font-weight: 600; color: var(--mid); }
+    .sum-row.discount .value { color: var(--green); font-weight: 700; }
+    .sum-row.free .value { color: var(--green); font-weight: 700; }
+
+    .sum-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0.8rem 0;
+    }
+
+    .sum-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.5rem 1.2rem;
+    }
+    .sum-total .t-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .sum-total .t-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+    .sum-total .t-tax {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* trust badges */
+    .trust-badges {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    .badge {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.8rem 0.5rem;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--mid);
+      line-height: 1.4;
+    }
+    .badge .bicon { font-size: 1.3rem; display: block; margin-bottom: 0.3rem; }
+
+    /* remove button */
+    .remove-btn {
+      position: absolute;
+      top: -6px; left: -6px;
+      width: 20px; height: 20px;
+      background: var(--red);
+      border: 2px solid var(--white);
+      border-radius: 50%;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 5;
+    }
+    .cart-item:hover .remove-btn { opacity: 1; transform: scale(1.1); }
+    .cart-item {
+      transition: opacity 0.35s ease, max-height 0.4s ease, padding 0.35s ease;
+      overflow: hidden;
+      max-height: 200px;
+    }
+    .cart-item.removed { opacity: 0; max-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: none !important; }
+    .empty-cart { display: none; text-align: center; padding: 2rem 1.5rem; color: var(--muted); font-size: 0.88rem; }
+    .empty-cart .empty-icon { font-size: 2.5rem; display: block; margin-bottom: 0.6rem; }
+
+    /* ══ SUCCESS MODAL ══ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; animation: mFade 0.3s ease; }
+    @keyframes mFade { from { opacity:0; } to { opacity:1; } }
+
+    .modal {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 3rem 2.5rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      animation: mUp 0.35s ease;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.15);
+    }
+    @keyframes mUp {
+      from { transform: translateY(30px); opacity:0; }
+      to   { transform: translateY(0); opacity:1; }
+    }
+
+    .success-icon {
+      width: 70px; height: 70px;
+      background: rgba(45,158,107,0.1);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 1.5rem;
+      border: 2px solid rgba(45,158,107,0.2);
+    }
+    .modal h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+    .modal p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1.5rem; }
+    .order-id {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--dark);
+      margin-bottom: 1.5rem;
+    }
+    .btn-modal-close {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+    .btn-modal-close:hover { background: #2a2a2a; }
+
+    /* ══ RESPONSIVE ══ */
+    @media (max-width: 900px) {
+      .checkout-wrap {
+        grid-template-columns: 1fr;
+      }
+      .cart-panel { position: static; }
+      .header-steps { display: none; }
+    }
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; }
+      .form-row.triple { grid-template-columns: 1fr; }
+      .panel-section { padding: 1.4rem 1.2rem; }
+      .trust-badges { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ TOP BAR ══ -->
+  <div class="topbar">🚚 Free shipping on orders above <span>₹1,999</span> · Use code <span>STEP10</span> for 10% off</div>
+
+  <!-- ══ HEADER ══ -->
+  <header>
+    <a href="#" class="logo">Step<span>Up</span></a>
+
+    <div class="header-steps">
+      <div class="step done">
+        <div class="step-num">✓</div>
+        <span>Cart</span>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step active">
+        <div class="step-num">2</div>
+        <span>Checkout</span>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <span>Confirmation</span>
+      </div>
+    </div>
+
+    <div class="header-secure">🔒 Secure Checkout</div>
+  </header>
+
+  <!-- ══ CHECKOUT LAYOUT ══ -->
+  <div class="checkout-wrap">
+
+    <!-- LEFT: FORM PANEL -->
+    <div class="form-panel">
+
+      <!-- Contact -->
+      <div class="panel-section">
+        <div class="panel-title">Contact Information <span class="ptag">Step 1</span></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First Name *</label>
+            <input type="text" id="firstName" placeholder="Prem" />
+            <span class="err-msg" id="firstNameErr">First name is required.</span>
+          </div>
+          <div class="form-group">
+            <label for="lastName">Last Name *</label>
+            <input type="text" id="lastName" placeholder="Lulla" />
+            <span class="err-msg" id="lastNameErr">Last name is required.</span>
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" placeholder="prem@example.com" />
+            <span class="err-msg" id="emailErr">Please enter a valid email.</span>
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" placeholder="+91 98765 43210" />
+            <span class="err-msg" id="phoneErr">Phone number is required.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shipping -->
+      <div class="panel-section">
+        <div class="panel-title">Shipping Address <span class="ptag">Step 2</span></div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label for="address">Street Address *</label>
+            <input type="text" id="address" placeholder="House No., Street Name" />
+            <span class="err-msg" id="addressErr">Address is required.</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city">City *</label>
+            <input type="text" id="city" placeholder="Amalner" />
+            <span class="err-msg" id="cityErr">City is required.</span>
+          </div>
+          <div class="form-group">
+            <label for="state">State *</label>
+            <select id="state">
+              <option value="">Select State</option>
+              <option value="MH" selected>Maharashtra</option>
+              <option value="DL">Delhi</option>
+              <option value="KA">Karnataka</option>
+              <option value="GJ">Gujarat</option>
+              <option value="TN">Tamil Nadu</option>
+              <option value="RJ">Rajasthan</option>
+              <option value="UP">Uttar Pradesh</option>
+              <option value="WB">West Bengal</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pincode">PIN Code *</label>
+            <input type="text" id="pincode" placeholder="425401" maxlength="6" />
+            <span class="err-msg" id="pincodeErr">Valid 6-digit PIN required.</span>
+          </div>
+          <div class="form-group">
+            <label for="country">Country</label>
+            <select id="country">
+              <option value="IN" selected>India</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment -->
+      <div class="panel-section">
+        <div class="panel-title">Payment Details <span class="ptag">Step 3</span></div>
+
+        <!-- card brand icons -->
+        <div class="card-icons">
+          <span class="card-icon visa">VISA</span>
+          <span class="card-icon mc">MC</span>
+          <span class="card-icon amex">AMEX</span>
+          <span class="card-icon rupay">RuPay</span>
+        </div>
+
+        <!-- pay method tabs -->
+        <div class="pay-tabs">
+          <button class="pay-tab active" onclick="switchTab(this)">💳 Card</button>
+          <button class="pay-tab" onclick="switchTab(this)">🏦 Net Banking</button>
+          <button class="pay-tab" onclick="switchTab(this)">📱 UPI</button>
+          <button class="pay-tab" onclick="switchTab(this)">💰 COD</button>
+        </div>
+
+        <div id="cardFields">
+          <div class="form-row single">
+            <div class="form-group">
+              <label for="cardName">Cardholder Name *</label>
+              <input type="text" id="cardName" placeholder="As printed on card" />
+              <span class="err-msg" id="cardNameErr">Cardholder name is required.</span>
+            </div>
+          </div>
+          <div class="form-row single">
+            <div class="form-group">
+              <label for="cardNum">Card Number *</label>
+              <div class="input-wrap">
+                <input type="text" id="cardNum" placeholder="1234 5678 9012 3456"
+                       maxlength="19" oninput="formatCard(this)" />
+                <span class="lock-icon">🔒</span>
+              </div>
+              <span class="err-msg" id="cardNumErr">Enter a valid 16-digit card number.</span>
+            </div>
+          </div>
+          <div class="form-row triple">
+            <div class="form-group">
+              <label for="expiry">Expiry Date *</label>
+              <input type="text" id="expiry" placeholder="MM / YY"
+                     maxlength="7" oninput="formatExpiry(this)" />
+              <span class="err-msg" id="expiryErr">Enter valid expiry (MM/YY).</span>
+            </div>
+            <div class="form-group">
+              <label for="cvv">CVV *</label>
+              <div class="input-wrap">
+                <input type="password" id="cvv" placeholder="•••" maxlength="4" />
+                <span class="lock-icon">🔒</span>
+              </div>
+              <span class="err-msg" id="cvvErr">CVV required.</span>
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:0.2rem;">
+              <span style="font-size:0.7rem;color:var(--muted);line-height:1.4;">3 digits on back of card</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- billing same as shipping toggle -->
+        <label class="toggle-row">
+          <input type="checkbox" id="sameBilling" checked />
+          <span>Billing address same as shipping address</span>
+        </label>
+      </div>
+
+      <!-- Promo Code -->
+      <div class="panel-section">
+        <div class="panel-title">Promo Code</div>
+        <div class="promo-row">
+          <input type="text" id="promoInput" placeholder="Enter promo code" />
+          <button class="btn-promo" onclick="applyPromo()">Apply</button>
+        </div>
+        <div class="promo-success" id="promoSuccess">✓ Code applied! You saved ₹500</div>
+      </div>
+
+      <!-- Place Order Button -->
+      <div class="panel-section">
+        <button class="btn-place" onclick="placeOrder()">
+          🔒 Place Order · Pay Securely
+        </button>
+        <div class="secure-note">🔐 256-bit SSL encryption · Your data is safe</div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: CART PANEL -->
+    <div class="cart-panel">
+      <div class="cart-box">
+        <div class="cart-header">
+          <h3>Your Cart</h3>
+          <span class="cart-count" id="cartCount">3 items</span>
+        </div>
+
+        <!-- Item 1 -->
+        <div class="cart-item" id="item1">
+          <div class="item-img">
+            👟
+            <div class="item-qty-badge" id="qty1badge">1</div>
+            <button class="remove-btn" onclick="removeItem(1)" title="Remove item">✕</button>
+          </div>
+          <div class="item-details">
+            <h4>Nike Air Max 270</h4>
+            <div class="item-meta">Size: UK 9 · Black / White</div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="changeQty(1,-1)">−</button>
+              <span class="qty-num" id="qty1">1</span>
+              <button class="qty-btn" onclick="changeQty(1,1)">+</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="item-price" id="price1">₹8,995</div>
+            <div class="item-original">₹10,999</div>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="cart-item" id="item2">
+          <div class="item-img">
+            👞
+            <div class="item-qty-badge" id="qty2badge">1</div>
+            <button class="remove-btn" onclick="removeItem(2)" title="Remove item">✕</button>
+          </div>
+          <div class="item-details">
+            <h4>Adidas Ultraboost 22</h4>
+            <div class="item-meta">Size: UK 8 · Navy Blue</div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="changeQty(2,-1)">−</button>
+              <span class="qty-num" id="qty2">1</span>
+              <button class="qty-btn" onclick="changeQty(2,1)">+</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="item-price" id="price2">₹12,499</div>
+            <div class="item-original">₹14,999</div>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="cart-item" id="item3">
+          <div class="item-img">
+            🥿
+            <div class="item-qty-badge" id="qty3badge">1</div>
+            <button class="remove-btn" onclick="removeItem(3)" title="Remove item">✕</button>
+          </div>
+          <div class="item-details">
+            <h4>Puma RS-X³ Puzzle</h4>
+            <div class="item-meta">Size: UK 9 · White / Red</div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="changeQty(3,-1)">−</button>
+              <span class="qty-num" id="qty3">1</span>
+              <button class="qty-btn" onclick="changeQty(3,1)">+</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="item-price" id="price3">₹6,799</div>
+            <div class="item-original">₹7,999</div>
+          </div>
+        </div>
+
+        <!-- Empty cart message -->
+        <div class="empty-cart" id="emptyCart">
+          <span class="empty-icon">🛒</span>
+          Your cart is empty.<br/>Add items to continue.
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-rows">
+          <div class="sum-row">
+            <span class="label">Subtotal</span>
+            <span class="value" id="subtotal">₹28,293</span>
+          </div>
+          <div class="sum-row discount">
+            <span class="label">Discount</span>
+            <span class="value" id="discountVal">−₹5,703</span>
+          </div>
+          <div class="sum-row free">
+            <span class="label">Shipping</span>
+            <span class="value">FREE</span>
+          </div>
+          <div class="sum-row">
+            <span class="label">GST (18%)</span>
+            <span class="value" id="taxVal">₹5,093</span>
+          </div>
+          <div id="promoRow" style="display:none;">
+            <div class="sum-row discount">
+              <span class="label">Promo (STEP10)</span>
+              <span class="value">−₹500</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sum-total">
+          <div>
+            <div class="t-label">Total</div>
+            <div class="t-tax">Incl. all taxes</div>
+          </div>
+          <div class="t-value" id="totalVal">₹27,683</div>
+        </div>
+      </div>
+
+      <!-- Trust badges -->
+      <div class="trust-badges">
+        <div class="badge"><span class="bicon">🔒</span>Secure Payment</div>
+        <div class="badge"><span class="bicon">↩️</span>Easy Returns</div>
+        <div class="badge"><span class="bicon">✅</span>100% Genuine</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ SUCCESS MODAL ══ -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal">
+      <div class="success-icon">✅</div>
+      <h2>Order Placed!</h2>
+      <p>Thank you for shopping with StepUp. Your order has been confirmed and will be delivered within 3–5 business days to Amalner.</p>
+      <div class="order-id" id="orderId">ORDER #SU-000000</div>
+      <button class="btn-modal-close" onclick="closeModal()">Continue Shopping →</button>
+    </div>
+  </div>
+
+  <script>
+    /* ── CART DATA ── */
+    const basePrice = [8995, 12499, 6799];
+    const qtys = [1, 1, 1];
+    const removed = [false, false, false];
+
+    function removeItem(item) {
+      const idx = item - 1;
+      removed[idx] = true;
+      qtys[idx] = 0;
+      const el = document.getElementById('item' + item);
+      el.classList.add('removed');
+      updateCart();
+    }
+
+    function updateCart() {
+      let subtotal = 0;
+      const origPrices = [10999, 14999, 7999];
+
+      removed.forEach((isRemoved, i) => {
+        if (!isRemoved) {
+          subtotal += basePrice[i] * qtys[i];
+          document.getElementById('price' + (i+1)).textContent = '₹' + (basePrice[i] * qtys[i]).toLocaleString('en-IN');
+          document.getElementById('qty' + (i+1)).textContent = qtys[i];
+          document.getElementById('qty' + (i+1) + 'badge').textContent = qtys[i];
+        }
+      });
+
+      const activeItems = removed.filter(r => !r).length;
+      const totalQty = qtys.reduce((a, b) => a + b, 0);
+      document.getElementById('cartCount').textContent = totalQty + ' item' + (totalQty !== 1 ? 's' : '');
+
+      // show/hide empty state
+      document.getElementById('emptyCart').style.display = activeItems === 0 ? 'block' : 'none';
+
+      const origSum = origPrices.reduce((a, b, i) => removed[i] ? a : a + b * qtys[i], 0);
+      const discount = origSum - subtotal;
+      const tax = Math.round(subtotal * 0.18);
+      const promoDiscount = promoApplied ? 500 : 0;
+      const grandTotal = subtotal + tax - promoDiscount;
+
+      document.getElementById('subtotal').textContent    = '₹' + subtotal.toLocaleString('en-IN');
+      document.getElementById('discountVal').textContent = '−₹' + discount.toLocaleString('en-IN');
+      document.getElementById('taxVal').textContent      = '₹' + tax.toLocaleString('en-IN');
+      document.getElementById('totalVal').textContent    = '₹' + grandTotal.toLocaleString('en-IN');
+    }
+
+    function changeQty(item, delta) {
+      const idx = item - 1;
+      if (removed[idx]) return;
+      const newQty = qtys[idx] + delta;
+      if (newQty < 1) {
+        // Ask to remove instead of going to 0
+        if (confirm('Remove this item from your cart?')) removeItem(item);
+        return;
+      }
+      qtys[idx] = newQty;
+      updateCart();
+    }
+
+    /* ── PAY TABS ── */
+    function switchTab(btn) {
+      document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      const isCOD = btn.textContent.includes('COD');
+      const isUPI = btn.textContent.includes('UPI');
+      document.getElementById('cardFields').style.display = (isCOD || isUPI) ? 'none' : 'block';
+    }
+
+    /* ── CARD FORMATTING ── */
+    function formatCard(el) {
+      let v = el.value.replace(/\D/g,'').substring(0,16);
+      el.value = v.replace(/(.{4})/g,'$1 ').trim();
+    }
+    function formatExpiry(el) {
+      let v = el.value.replace(/\D/g,'').substring(0,4);
+      if (v.length >= 3) v = v.substring(0,2) + ' / ' + v.substring(2);
+      el.value = v;
+    }
+
+    /* ── PROMO CODE ── */
+    let promoApplied = false;
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (code === 'STEP10') {
+        promoApplied = true;
+        document.getElementById('promoSuccess').classList.add('show');
+        document.getElementById('promoRow').style.display = 'block';
+        updateCart();
+      } else {
+        document.getElementById('promoInput').style.borderColor = 'var(--red)';
+        setTimeout(() => document.getElementById('promoInput').style.borderColor = '', 1500);
+      }
+    }
+
+    /* ── VALIDATION ── */
+    function validate(id, condition, errId) {
+      const el = document.getElementById(id);
+      const err = document.getElementById(errId);
+      if (!condition) {
+        el.classList.add('error');
+        err.classList.add('show');
+        return false;
+      } else {
+        el.classList.remove('error');
+        el.classList.add('valid');
+        err.classList.remove('show');
+        return true;
+      }
+    }
+
+    function clearValidation() {
+      document.querySelectorAll('input').forEach(el => {
+        el.classList.remove('error', 'valid');
+      });
+      document.querySelectorAll('.err-msg').forEach(el => {
+        el.classList.remove('show');
+      });
+    }
+
+    function placeOrder() {
+      clearValidation();
+      let ok = true;
+
+      ok = validate('firstName', document.getElementById('firstName').value.trim() !== '', 'firstNameErr') && ok;
+      ok = validate('lastName',  document.getElementById('lastName').value.trim()  !== '', 'lastNameErr')  && ok;
+
+      const email = document.getElementById('email').value.trim();
+      ok = validate('email', email.includes('@') && email.includes('.'), 'emailErr') && ok;
+
+      ok = validate('phone',   document.getElementById('phone').value.trim()   !== '', 'phoneErr')   && ok;
+      ok = validate('address', document.getElementById('address').value.trim() !== '', 'addressErr') && ok;
+      ok = validate('city',    document.getElementById('city').value.trim()    !== '', 'cityErr')    && ok;
+
+      const pin = document.getElementById('pincode').value.trim();
+      ok = validate('pincode', /^\d{6}$/.test(pin), 'pincodeErr') && ok;
+
+      const activeTab = document.querySelector('.pay-tab.active');
+      const isCODorUPI = activeTab && (activeTab.textContent.includes('COD') || activeTab.textContent.includes('UPI'));
+
+      if (!isCODorUPI) {
+        ok = validate('cardName', document.getElementById('cardName').value.trim() !== '', 'cardNameErr') && ok;
+        const cardNum = document.getElementById('cardNum').value.replace(/\s/g,'');
+        ok = validate('cardNum', cardNum.length === 16, 'cardNumErr') && ok;
+        ok = validate('expiry', document.getElementById('expiry').value.trim().length >= 5, 'expiryErr') && ok;
+        ok = validate('cvv', document.getElementById('cvv').value.trim().length >= 3, 'cvvErr') && ok;
+      }
+
+      if (!ok) {
+        const firstErr = document.querySelector('.error');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const orderId = 'SU-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('orderId').textContent = 'ORDER #' + orderId;
+      document.getElementById('successModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('successModal').classList.remove('open');
+    }
+
+    document.getElementById('successModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StepUp Admin – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    /* ══════════════════════════
+       THEME VARIABLES
+    ══════════════════════════ */
+    :root {
+      --accent:     #6c63ff;
+      --accent-lt:  #8b84ff;
+      --green:      #22c55e;
+      --red:        #ef4444;
+      --yellow:     #f59e0b;
+      --blue:       #3b82f6;
+      --trans:      all 0.3s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg:         #0f0f13;
+      --sidebar-bg: #13131a;
+      --card:       #1a1a24;
+      --card2:      #1f1f2e;
+      --border:     rgba(255,255,255,0.07);
+      --text:       #e8e8f0;
+      --text-muted: #6b6b80;
+      --text-sub:   #9898b0;
+      --topbar-bg:  #13131a;
+      --input-bg:   #1f1f2e;
+      --hover:      rgba(108,99,255,0.08);
+      --shadow:     0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    [data-theme="light"] {
+      --bg:         #f4f4f8;
+      --sidebar-bg: #ffffff;
+      --card:       #ffffff;
+      --card2:      #f8f8fc;
+      --border:     rgba(0,0,0,0.08);
+      --text:       #1a1a2e;
+      --text-muted: #9898b0;
+      --text-sub:   #6b6b80;
+      --topbar-bg:  #ffffff;
+      --input-bg:   #f0f0f6;
+      --hover:      rgba(108,99,255,0.06);
+      --shadow:     0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Mulish', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      transition: var(--trans);
+    }
+
+    /* ══════════════════════════
+       SIDEBAR
+    ══════════════════════════ */
+    .sidebar {
+      width: 240px;
+      min-width: 240px;
+      height: 100vh;
+      position: fixed;
+      top: 0; left: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: var(--trans);
+      overflow: hidden;
+    }
+
+    .sidebar-logo {
+      padding: 1.5rem 1.4rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+    .logo-text span { color: var(--accent); }
+
+    .sidebar-section-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 1.2rem 1.4rem 0.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.7rem 1.4rem;
+      margin: 0.1rem 0.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      transition: var(--trans);
+      position: relative;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: var(--hover); color: var(--text); }
+    .nav-item.active {
+      background: rgba(108,99,255,0.15);
+      color: var(--accent-lt);
+    }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: -0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px; height: 60%;
+      background: var(--accent);
+      border-radius: 0 3px 3px 0;
+    }
+    .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 0.15rem 0.45rem;
+      border-radius: 20px;
+      min-width: 18px;
+      text-align: center;
+      animation: badgePop 0.4s ease;
+    }
+    .nav-badge.yellow { background: var(--yellow); color: #1a1a00; }
+    .nav-badge.blue   { background: var(--blue); }
+    .nav-badge.green  { background: var(--green); color: #fff; }
+    @keyframes badgePop {
+      0%   { transform: scale(0); }
+      70%  { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 1rem 1.4rem;
+      border-top: 1px solid var(--border);
+    }
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--trans);
+    }
+    .user-row:hover { background: var(--hover); }
+    .user-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 0.82rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { font-size: 0.68rem; color: var(--text-muted); }
+
+    /* ══════════════════════════
+       MAIN CONTENT
+    ══════════════════════════ */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: var(--trans);
+    }
+
+    /* ══════════════════════════
+       TOPBAR
+    ══════════════════════════ */
+    .topbar {
+      height: 64px;
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      transition: var(--trans);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .breadcrumb {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .breadcrumb span { color: var(--accent); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      transition: var(--trans);
+    }
+    .search-box input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'Mulish', sans-serif;
+      font-size: 0.82rem;
+      width: 160px;
+    }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-icon { color: var(--text-muted); font-size: 0.85rem; }
+
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      transition: var(--trans);
+    }
+    .icon-btn:hover { background: var(--hover); color: var(--accent); border-color: rgba(108,99,255,0.3); }
+
+    .notif-dot {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 8px; height: 8px;
+      background: var(--red);
+      border-radius: 50%;
+      border: 2px solid var(--topbar-bg);
+    }
+
+    /* DARK MODE TOGGLE */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      transition: var(--trans);
+      user-select: none;
+    }
+    .toggle-wrap:hover { border-color: rgba(108,99,255,0.4); }
+    .toggle-label { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); }
+    .toggle-switch {
+      width: 36px; height: 20px;
+      background: var(--border);
+      border-radius: 20px;
+      position: relative;
+      transition: var(--trans);
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .toggle-switch { background: var(--accent); }
+    .toggle-knob {
+      width: 14px; height: 14px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px; left: 3px;
+      transition: var(--trans);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    [data-theme="dark"] .toggle-knob { left: 19px; }
+    .toggle-icon { font-size: 0.85rem; }
+
+    /* ══════════════════════════
+       CONTENT AREA
+    ══════════════════════════ */
+    .content {
+      padding: 1.8rem 2rem;
+      flex: 1;
+    }
+
+    /* ══════════════════════════
+       STAT CARDS
+    ══════════════════════════ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      transition: var(--trans);
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: 12px 12px 0 0;
+    }
+    .stat-card.c1::after { background: var(--accent); }
+    .stat-card.c2::after { background: var(--green); }
+    .stat-card.c3::after { background: var(--yellow); }
+    .stat-card.c4::after { background: var(--red); }
+
+    .stat-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .stat-icon-wrap {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .c1 .stat-icon-wrap { background: rgba(108,99,255,0.15); }
+    .c2 .stat-icon-wrap { background: rgba(34,197,94,0.15); }
+    .c3 .stat-icon-wrap { background: rgba(245,158,11,0.15); }
+    .c4 .stat-icon-wrap { background: rgba(239,68,68,0.15); }
+
+    .stat-trend {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+    .trend-up   { background: rgba(34,197,94,0.12); color: var(--green); }
+    .trend-down { background: rgba(239,68,68,0.12); color: var(--red); }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .stat-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.6rem;
+    }
+
+    /* ══════════════════════════
+       MIDDLE GRID
+    ══════════════════════════ */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.2rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: var(--trans);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-action {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      transition: var(--trans);
+    }
+    .card-action:hover { color: var(--accent-lt); }
+
+    /* CHART */
+    .chart-wrap { padding: 1.4rem; }
+    .chart-legend {
+      display: flex;
+      gap: 1.2rem;
+      margin-bottom: 1rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+      height: 160px;
+      padding: 0 0 1.5rem;
+      position: relative;
+    }
+    .bar-chart::after {
+      content: '';
+      position: absolute;
+      bottom: 1.5rem; left: 0; right: 0;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bars { display: flex; align-items: flex-end; gap: 3px; width: 100%; }
+    .bar {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      min-height: 4px;
+      transition: opacity 0.25s;
+      cursor: pointer;
+      position: relative;
+    }
+    .bar:hover { opacity: 0.8; }
+    .bar-revenue { background: var(--accent); }
+    .bar-orders  { background: rgba(108,99,255,0.3); }
+    .bar-label {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* RECENT ORDERS TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      padding: 0.8rem 1.4rem;
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.9rem 1.4rem;
+      font-size: 0.82rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr { transition: var(--trans); }
+    tbody tr:hover td { background: var(--hover); }
+
+    .order-id { font-weight: 700; color: var(--accent); font-family: 'Syne', sans-serif; font-size: 0.78rem; }
+    .customer-cell { display: flex; align-items: center; gap: 0.6rem; }
+    .cust-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+    .s-delivered { background: rgba(34,197,94,0.12);  color: var(--green); }
+    .s-pending   { background: rgba(245,158,11,0.12); color: var(--yellow); }
+    .s-shipped   { background: rgba(59,130,246,0.12); color: var(--blue); }
+    .s-cancelled { background: rgba(239,68,68,0.12);  color: var(--red); }
+    .s-returned  { background: rgba(108,99,255,0.12); color: var(--accent-lt); }
+
+    /* QUICK STATS PANEL */
+    .quick-list { padding: 0.5rem 0; }
+    .quick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1.4rem;
+      transition: var(--trans);
+      cursor: default;
+    }
+    .quick-item:hover { background: var(--hover); }
+    .quick-left { display: flex; align-items: center; gap: 0.7rem; }
+    .quick-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+    }
+    .qi-purple { background: rgba(108,99,255,0.15); }
+    .qi-green  { background: rgba(34,197,94,0.15); }
+    .qi-yellow { background: rgba(245,158,11,0.15); }
+    .qi-red    { background: rgba(239,68,68,0.15); }
+    .qi-blue   { background: rgba(59,130,246,0.15); }
+
+    .quick-name { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 0.1rem; }
+    .quick-sub  { font-size: 0.68rem; color: var(--text-muted); }
+    .quick-val  { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text); }
+
+    /* PROGRESS BAR */
+    .progress-bar-wrap { padding: 1.2rem 1.4rem; }
+    .progress-item { margin-bottom: 1.1rem; }
+    .progress-item:last-child { margin-bottom: 0; }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+    .progress-name { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+    .progress-pct  { font-size: 0.75rem; font-weight: 700; color: var(--text-sub); }
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 1s ease;
+    }
+
+    /* BOTTOM GRID */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    /* ACTIVITY FEED */
+    .activity-list { padding: 0.5rem 0; }
+    .activity-item {
+      display: flex;
+      gap: 0.8rem;
+      padding: 0.75rem 1.4rem;
+      transition: var(--trans);
+    }
+    .activity-item:hover { background: var(--hover); }
+    .act-dot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      flex-shrink: 0;
+    }
+    .act-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 2px solid;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .act-line {
+      width: 1px;
+      flex: 1;
+      background: var(--border);
+      min-height: 24px;
+    }
+    .activity-item:last-child .act-line { display: none; }
+    .act-content { flex: 1; min-width: 0; }
+    .act-text { font-size: 0.8rem; color: var(--text); line-height: 1.4; margin-bottom: 0.2rem; }
+    .act-text strong { color: var(--text); font-weight: 700; }
+    .act-time { font-size: 0.68rem; color: var(--text-muted); }
+
+    /* TOP PRODUCTS */
+    .product-list { padding: 0.5rem 0; }
+    .product-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.75rem 1.4rem;
+      transition: var(--trans);
+    }
+    .product-item:hover { background: var(--hover); }
+    .prod-rank {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      width: 18px;
+      text-align: center;
+    }
+    .prod-img {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .prod-info { flex: 1; min-width: 0; }
+    .prod-name { font-size: 0.8rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prod-sales { font-size: 0.68rem; color: var(--text-muted); }
+    .prod-rev { font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--text); }
+
+    /* NOTIFICATIONS */
+    .notif-list { padding: 0.5rem 0; }
+    .notif-item {
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+      padding: 0.8rem 1.4rem;
+      transition: var(--trans);
+      cursor: pointer;
+      position: relative;
+    }
+    .notif-item:hover { background: var(--hover); }
+    .notif-item.unread::after {
+      content: '';
+      position: absolute;
+      left: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .notif-icon {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-text { font-size: 0.78rem; color: var(--text); line-height: 1.4; margin-bottom: 0.2rem; }
+    .notif-time { font-size: 0.67rem; color: var(--text-muted); }
+
+    /* HAMBURGER for mobile */
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 20px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: var(--trans);
+    }
+
+    /* ══════════════════════════
+       RESPONSIVE
+    ══════════════════════════ */
+    @media (max-width: 1200px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .bottom-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      .mid-grid { grid-template-columns: 1fr; }
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .hamburger { display: flex; }
+      .search-box { display: none; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .content { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">👟</div>
+      <div class="logo-text">Step<span>Up</span> <span style="font-size:0.65rem;color:var(--text-muted);font-weight:400;">Admin</span></div>
+    </div>
+
+    <div class="sidebar-section-label">Main Menu</div>
+
+    <a class="nav-item active" href="#">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📦</span> Orders
+      <span class="nav-badge">12</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">👟</span> Products
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">👥</span> Customers
+      <span class="nav-badge blue">3</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">💬</span> Messages
+      <span class="nav-badge">7</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🔔</span> Notifications
+      <span class="nav-badge yellow">5</span>
+    </a>
+
+    <div class="sidebar-section-label">Settings</div>
+
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📈</span> Analytics
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">⚙️</span> Settings
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🛡️</span> Security
+      <span class="nav-badge green">✓</span>
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="user-avatar">PS</div>
+        <div class="user-info">
+          <div class="user-name">Prem Singh Lulla</div>
+          <div class="user-role">Super Admin</div>
+        </div>
+        <span style="color:var(--text-muted); font-size:0.8rem;">⋯</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="breadcrumb">Home <span>/</span> Overview</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Search orders, products…" />
+        </div>
+
+        <button class="icon-btn" title="Notifications">
+          🔔
+          <div class="notif-dot"></div>
+        </button>
+        <button class="icon-btn" title="Messages">✉️</button>
+        <button class="icon-btn" title="Settings">⚙️</button>
+
+        <!-- DARK MODE TOGGLE -->
+        <div class="toggle-wrap" onclick="toggleTheme()" title="Toggle Dark / Light Mode">
+          <span class="toggle-icon" id="toggleIcon">🌙</span>
+          <div class="toggle-switch">
+            <div class="toggle-knob"></div>
+          </div>
+          <span class="toggle-label" id="toggleLabel">Dark</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- STAT CARDS -->
+      <div class="stats-grid">
+        <div class="stat-card c1">
+          <div class="stat-top">
+            <div class="stat-icon-wrap">💰</div>
+            <span class="stat-trend trend-up">↑ 12.5%</span>
+          </div>
+          <div class="stat-value">₹4.82L</div>
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-sub">vs ₹4.28L last month</div>
+        </div>
+        <div class="stat-card c2">
+          <div class="stat-top">
+            <div class="stat-icon-wrap">📦</div>
+            <span class="stat-trend trend-up">↑ 8.3%</span>
+          </div>
+          <div class="stat-value">1,284</div>
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-sub">+98 from last month</div>
+        </div>
+        <div class="stat-card c3">
+          <div class="stat-top">
+            <div class="stat-icon-wrap">👥</div>
+            <span class="stat-trend trend-up">↑ 5.1%</span>
+          </div>
+          <div class="stat-value">3,461</div>
+          <div class="stat-label">Total Customers</div>
+          <div class="stat-sub">+168 new this month</div>
+        </div>
+        <div class="stat-card c4">
+          <div class="stat-top">
+            <div class="stat-icon-wrap">↩️</div>
+            <span class="stat-trend trend-down">↑ 2.1%</span>
+          </div>
+          <div class="stat-value">4.2%</div>
+          <div class="stat-label">Return Rate</div>
+          <div class="stat-sub">Target: below 5%</div>
+        </div>
+      </div>
+
+      <!-- MID GRID -->
+      <div class="mid-grid">
+        <!-- BAR CHART -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Revenue & Orders — Last 7 Months</div>
+            <span class="card-action">Export CSV</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Revenue</div>
+              <div class="legend-item"><div class="legend-dot" style="background:rgba(108,99,255,0.3)"></div>Orders</div>
+            </div>
+            <div class="bar-chart" id="barChart"></div>
+          </div>
+          <!-- ORDERS TABLE -->
+          <div class="card-header" style="border-top:1px solid var(--border);">
+            <div class="card-title">Recent Orders</div>
+            <span class="card-action">View All</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Product</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="order-id">#SU-1042</span></td>
+                  <td><div class="customer-cell"><div class="cust-avatar" style="background:#6c63ff;">RJ</div>Rohan Joshi</div></td>
+                  <td>Nike Air Max 270</td>
+                  <td>₹8,995</td>
+                  <td><span class="status-badge s-delivered">Delivered</span></td>
+                  <td>Apr 08, 2025</td>
+                </tr>
+                <tr>
+                  <td><span class="order-id">#SU-1041</span></td>
+                  <td><div class="customer-cell"><div class="cust-avatar" style="background:#22c55e;">SK</div>Sneha Kulkarni</div></td>
+                  <td>Adidas Ultraboost 22</td>
+                  <td>₹12,499</td>
+                  <td><span class="status-badge s-shipped">Shipped</span></td>
+                  <td>Apr 07, 2025</td>
+                </tr>
+                <tr>
+                  <td><span class="order-id">#SU-1040</span></td>
+                  <td><div class="customer-cell"><div class="cust-avatar" style="background:#f59e0b;">AB</div>Amit Bhosale</div></td>
+                  <td>Puma RS-X³ Puzzle</td>
+                  <td>₹6,799</td>
+                  <td><span class="status-badge s-pending">Pending</span></td>
+                  <td>Apr 07, 2025</td>
+                </tr>
+                <tr>
+                  <td><span class="order-id">#SU-1039</span></td>
+                  <td><div class="customer-cell"><div class="cust-avatar" style="background:#ef4444;">PL</div>Priya Lad</div></td>
+                  <td>New Balance 574</td>
+                  <td>₹9,200</td>
+                  <td><span class="status-badge s-cancelled">Cancelled</span></td>
+                  <td>Apr 06, 2025</td>
+                </tr>
+                <tr>
+                  <td><span class="order-id">#SU-1038</span></td>
+                  <td><div class="customer-cell"><div class="cust-avatar" style="background:#3b82f6;">VM</div>Vijay More</div></td>
+                  <td>Reebok Classic Leather</td>
+                  <td>₹5,499</td>
+                  <td><span class="status-badge s-returned">Returned</span></td>
+                  <td>Apr 05, 2025</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- QUICK STATS -->
+        <div style="display:flex; flex-direction:column; gap:1.2rem;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Today at a Glance</div>
+            </div>
+            <div class="quick-list">
+              <div class="quick-item">
+                <div class="quick-left">
+                  <div class="quick-icon qi-purple">🛒</div>
+                  <div><div class="quick-name">Orders Today</div><div class="quick-sub">+3 in last hour</div></div>
+                </div>
+                <div class="quick-val">42</div>
+              </div>
+              <div class="quick-item">
+                <div class="quick-left">
+                  <div class="quick-icon qi-green">💵</div>
+                  <div><div class="quick-name">Revenue Today</div><div class="quick-sub">On track</div></div>
+                </div>
+                <div class="quick-val">₹38.4K</div>
+              </div>
+              <div class="quick-item">
+                <div class="quick-left">
+                  <div class="quick-icon qi-yellow">👤</div>
+                  <div><div class="quick-name">New Visitors</div><div class="quick-sub">Via mobile</div></div>
+                </div>
+                <div class="quick-val">284</div>
+              </div>
+              <div class="quick-item">
+                <div class="quick-left">
+                  <div class="quick-icon qi-red">⚠️</div>
+                  <div><div class="quick-name">Low Stock Items</div><div class="quick-sub">Action needed</div></div>
+                </div>
+                <div class="quick-val">6</div>
+              </div>
+              <div class="quick-item">
+                <div class="quick-left">
+                  <div class="quick-icon qi-blue">⭐</div>
+                  <div><div class="quick-name">Avg. Rating</div><div class="quick-sub">From 218 reviews</div></div>
+                </div>
+                <div class="quick-val">4.7</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Sales by Category</div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-item">
+                <div class="progress-info"><span class="progress-name">Running Shoes</span><span class="progress-pct">68%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:68%;background:var(--accent);"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-info"><span class="progress-name">Casual Sneakers</span><span class="progress-pct">52%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:52%;background:var(--green);"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-info"><span class="progress-name">Formal Shoes</span><span class="progress-pct">34%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:34%;background:var(--yellow);"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-info"><span class="progress-name">Sports Cleats</span><span class="progress-pct">21%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:21%;background:var(--blue);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM GRID -->
+      <div class="bottom-grid">
+
+        <!-- ACTIVITY FEED -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Activity</div>
+            <span class="card-action">Clear all</span>
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="act-dot-wrap">
+                <div class="act-dot" style="border-color:var(--green);background:rgba(34,197,94,0.15);"></div>
+                <div class="act-line"></div>
+              </div>
+              <div class="act-content">
+                <div class="act-text"><strong>Order #SU-1042</strong> marked as delivered</div>
+                <div class="act-time">2 min ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot-wrap">
+                <div class="act-dot" style="border-color:var(--blue);background:rgba(59,130,246,0.15);"></div>
+                <div class="act-line"></div>
+              </div>
+              <div class="act-content">
+                <div class="act-text"><strong>Sneha Kulkarni</strong> left a 5-star review</div>
+                <div class="act-time">18 min ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot-wrap">
+                <div class="act-dot" style="border-color:var(--yellow);background:rgba(245,158,11,0.15);"></div>
+                <div class="act-line"></div>
+              </div>
+              <div class="act-content">
+                <div class="act-text"><strong>Nike Air Max 270</strong> stock low — 4 units left</div>
+                <div class="act-time">1 hour ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot-wrap">
+                <div class="act-dot" style="border-color:var(--accent);background:rgba(108,99,255,0.15);"></div>
+                <div class="act-line"></div>
+              </div>
+              <div class="act-content">
+                <div class="act-text"><strong>New customer</strong> registered from Amalner</div>
+                <div class="act-time">3 hours ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot-wrap">
+                <div class="act-dot" style="border-color:var(--red);background:rgba(239,68,68,0.15);"></div>
+                <div class="act-line"></div>
+              </div>
+              <div class="act-content">
+                <div class="act-text"><strong>Order #SU-1039</strong> was cancelled by customer</div>
+                <div class="act-time">5 hours ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP PRODUCTS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Top Products</div>
+            <span class="card-action">View all</span>
+          </div>
+          <div class="product-list">
+            <div class="product-item">
+              <div class="prod-rank">#1</div>
+              <div class="prod-img">👟</div>
+              <div class="prod-info">
+                <div class="prod-name">Nike Air Max 270</div>
+                <div class="prod-sales">284 sold this month</div>
+              </div>
+              <div class="prod-rev">₹2.55L</div>
+            </div>
+            <div class="product-item">
+              <div class="prod-rank">#2</div>
+              <div class="prod-img">👞</div>
+              <div class="prod-info">
+                <div class="prod-name">Adidas Ultraboost 22</div>
+                <div class="prod-sales">196 sold this month</div>
+              </div>
+              <div class="prod-rev">₹2.45L</div>
+            </div>
+            <div class="product-item">
+              <div class="prod-rank">#3</div>
+              <div class="prod-img">🥿</div>
+              <div class="prod-info">
+                <div class="prod-name">Puma RS-X³ Puzzle</div>
+                <div class="prod-sales">142 sold this month</div>
+              </div>
+              <div class="prod-rev">₹96.5K</div>
+            </div>
+            <div class="product-item">
+              <div class="prod-rank">#4</div>
+              <div class="prod-img">👟</div>
+              <div class="prod-info">
+                <div class="prod-name">New Balance 574</div>
+                <div class="prod-sales">118 sold this month</div>
+              </div>
+              <div class="prod-rev">₹1.08L</div>
+            </div>
+            <div class="product-item">
+              <div class="prod-rank">#5</div>
+              <div class="prod-img">👠</div>
+              <div class="prod-info">
+                <div class="prod-name">Reebok Classic Leather</div>
+                <div class="prod-sales">97 sold this month</div>
+              </div>
+              <div class="prod-rev">₹53.3K</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Notifications <span style="font-size:0.68rem;background:var(--red);color:#fff;padding:0.15rem 0.45rem;border-radius:20px;margin-left:0.4rem;">5</span></div>
+            <span class="card-action">Mark all read</span>
+          </div>
+          <div class="notif-list">
+            <div class="notif-item unread">
+              <div class="notif-icon" style="background:rgba(34,197,94,0.15);">✅</div>
+              <div class="notif-body">
+                <div class="notif-text">Payment of <strong>₹12,499</strong> received from Sneha Kulkarni</div>
+                <div class="notif-time">2 min ago</div>
+              </div>
+            </div>
+            <div class="notif-item unread">
+              <div class="notif-icon" style="background:rgba(245,158,11,0.15);">⚠️</div>
+              <div class="notif-body">
+                <div class="notif-text">Low stock alert: <strong>Nike Air Max 270</strong> (4 units)</div>
+                <div class="notif-time">1 hour ago</div>
+              </div>
+            </div>
+            <div class="notif-item unread">
+              <div class="notif-icon" style="background:rgba(108,99,255,0.15);">👤</div>
+              <div class="notif-body">
+                <div class="notif-text"><strong>3 new customers</strong> registered today</div>
+                <div class="notif-time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon" style="background:rgba(239,68,68,0.15);">↩️</div>
+              <div class="notif-body">
+                <div class="notif-text">Return request for order <strong>#SU-1038</strong></div>
+                <div class="notif-time">5 hours ago</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon" style="background:rgba(59,130,246,0.15);">💬</div>
+              <div class="notif-body">
+                <div class="notif-text"><strong>7 unread messages</strong> in your inbox</div>
+                <div class="notif-time">Yesterday</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ── DARK MODE TOGGLE ── */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('toggleIcon').textContent  = isDark ? '☀️' : '🌙';
+      document.getElementById('toggleLabel').textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    /* ── SIDEBAR TOGGLE (mobile) ── */
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth <= 768 &&
+          !sidebar.contains(e.target) &&
+          !e.target.closest('.hamburger')) {
+        sidebar.classList.remove('open');
+      }
+    });
+
+    /* ── BAR CHART ── */
+    const months   = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr'];
+    const revenues = [62, 75, 88, 54, 70, 83, 95];
+    const orders   = [45, 55, 72, 40, 58, 65, 78];
+    const chart    = document.getElementById('barChart');
+    const maxVal   = Math.max(...revenues);
+
+    months.forEach((m, i) => {
+      const group = document.createElement('div');
+      group.className = 'bar-group';
+
+      const bars = document.createElement('div');
+      bars.className = 'bars';
+
+      const bRev = document.createElement('div');
+      bRev.className = 'bar bar-revenue';
+      bRev.style.height = (revenues[i] / maxVal * 130) + 'px';
+      bRev.title = `Revenue: ₹${revenues[i]}K`;
+
+      const bOrd = document.createElement('div');
+      bOrd.className = 'bar bar-orders';
+      bOrd.style.height = (orders[i] / maxVal * 130) + 'px';
+      bOrd.title = `Orders: ${orders[i]}`;
+
+      bars.appendChild(bRev);
+      bars.appendChild(bOrd);
+
+      const label = document.createElement('div');
+      label.className = 'bar-label';
+      label.textContent = m;
+
+      group.appendChild(bars);
+      group.appendChild(label);
+      chart.appendChild(group);
+    });
+
+    /* ── NAV ITEM CLICK ── */
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        this.classList.add('active');
+        if (window.innerWidth <= 768) {
+          document.getElementById('sidebar').classList.remove('open');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
